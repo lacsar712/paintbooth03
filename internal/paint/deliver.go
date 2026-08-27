@@ -11,7 +11,10 @@ import (
 
 func PostOutbound(ctx context.Context, endpoint string, payload []byte) error {
 	client := &http.Client{Timeout: 3 * time.Second}
-	req, err := http.NewRequest(http.MethodPost, endpoint, bytes.NewReader(payload))
+	// Bind ctx to the request so cancellation propagates into the in-flight
+	// call: client.Do returns promptly when ctx is done instead of waiting
+	// for the full 3s timeout or the server's ack/receipt.
+	req, err := http.NewRequestWithContext(ctx, http.MethodPost, endpoint, bytes.NewReader(payload))
 	if err != nil {
 		return err
 	}

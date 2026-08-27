@@ -15,7 +15,9 @@ func WrapRetryable(op string, err error) error {
 	if strings.TrimSpace(op) == "" {
 		op = "op"
 	}
-	return fmt.Errorf("%s: %w", op, ErrRetryable)
+	// Preserve the original error chain so callers can detect the cause
+	// (e.g. context.Canceled) via errors.Is while still matching ErrRetryable.
+	return fmt.Errorf("%s: %w: %w", op, ErrRetryable, err)
 }
 
 func IsRetryable(err error) bool {
